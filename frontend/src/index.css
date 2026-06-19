@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+
+  --color-background: oklch(10% 0.015 250);
+  --color-foreground: oklch(98% 0.005 250);
+  --color-muted-container: oklch(18% 0.015 250);
+  --color-muted-text: oklch(62% 0.02 250);
+  --color-border: oklch(22% 0.015 250);
+
+  /* Semantic Neural Accents */
+  --color-amethyst: oklch(62% 0.22 283);
+  --color-mint: oklch(75% 0.16 160);
+  --color-cyan: oklch(70% 0.17 215);
+}
+
+/* Minimal theme font mappings */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+}
+
+/* Hide number input spinners for cleaner visual design */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Glassmorphism card styles */
+.glass-card {
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(139, 92, 246, 0.25);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Domain states custom glows */
+.glow-ai {
+  box-shadow: 0 0 40px -5px rgba(139, 92, 246, 0.1), inset 0 0 12px rgba(139, 92, 246, 0.03);
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+.glow-dev {
+  box-shadow: 0 0 40px -5px rgba(16, 185, 129, 0.1), inset 0 0 12px rgba(16, 185, 129, 0.03);
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+.glow-design {
+  box-shadow: 0 0 40px -5px rgba(14, 165, 233, 0.1), inset 0 0 12px rgba(14, 165, 233, 0.03);
+  border-color: rgba(14, 165, 233, 0.3) !important;
+}
+
+/* Performance-tuned keyframe animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced motion accessibility support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
+  }
+}
