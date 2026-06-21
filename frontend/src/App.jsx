@@ -481,8 +481,14 @@ function App() {
       {/* Sticky Top Nav */}
       <header className="border-b border-slate-900/60 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-5 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="StressAnalyzer Logo" className="h-10 w-auto object-contain" />
+          <div className="flex items-center gap-3">
+            <img src="/favicon.png" alt="StressAnalyzer Icon" className="h-9 w-9 rounded-xl object-contain shadow-md shadow-amethyst/10 border border-slate-900" />
+            <div>
+              <h1 className="text-xl font-medium tracking-tight text-white flex items-center gap-1.5 font-serif">
+                Stress<span className="bg-linear-to-r from-amethyst to-cyan bg-clip-text text-transparent font-extrabold font-sans">Analyzer</span>
+              </h1>
+              <p className="text-[10px] text-slate-500 leading-none font-sans">Biometric Inference Interface</p>
+            </div>
           </div>
           {backendOnline === null ? (
             <span className="flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-900 border border-slate-800 text-slate-400 rounded-full text-[10px] font-medium">
