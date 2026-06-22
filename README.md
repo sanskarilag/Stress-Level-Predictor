@@ -29,7 +29,7 @@ The dashboard implements a customized premium obsidian style with dark foundatio
 │   ├── index.py           # FastAPI entrypoint
 │   ├── requirements.txt   # Python dependency config
 │   ├── scaler.pkl         # Trained data preprocessing scaler
-│   └── stress_level_model.pkl # Trained Random Forest prediction model
+│   └── model.pkl          # Trained Random Forest prediction model
 ├── frontend/              # Frontend React Application
 │   ├── src/
 │   │   ├── App.jsx        # Dashboard logic, polling checks, and layout

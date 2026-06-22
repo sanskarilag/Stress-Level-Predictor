@@ -25,7 +25,7 @@ app.add_middleware(
 )
 
 # Load the saved model and scaler
-model_path = os.path.join(os.path.dirname(__file__), 'stress_level_model.pkl')
+model_path = os.path.join(os.path.dirname(__file__), 'model.pkl')
 scaler_path = os.path.join(os.path.dirname(__file__), 'scaler.pkl')
 
 try:
