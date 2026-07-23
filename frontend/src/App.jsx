@@ -557,7 +557,7 @@ function App() {
   };
 
   const currentDetails = prediction !== null ? getStressDetails(prediction, stressCategory) : null;
-  const radius = 75;
+  const radius = 80;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (gaugeScore / 10) * circumference;
 
@@ -684,15 +684,15 @@ function App() {
                   </div>
 
                   {/* Sleek Gauge Display */}
-                  <div className="flex flex-col items-center justify-center py-3">
-                    <div className="relative flex items-center justify-center w-45 h-45">
+                  <div className="flex flex-col items-center justify-center py-2 space-y-3">
+                    <div className="relative flex items-center justify-center w-52 h-52">
                       <svg className="transform -rotate-90 w-full h-full" viewBox="0 0 200 200">
                         <circle
                           cx="100"
                           cy="100"
                           r={radius}
                           stroke="rgba(255, 255, 255, 0.05)"
-                          strokeWidth="12"
+                          strokeWidth="10"
                           fill="transparent"
                         />
                         <circle
@@ -700,7 +700,7 @@ function App() {
                           cy="100"
                           r={radius}
                           stroke={currentDetails.strokeColor}
-                          strokeWidth="12"
+                          strokeWidth="10"
                           strokeDasharray={circumference}
                           strokeDashoffset={strokeDashoffset}
                           strokeLinecap="round"
@@ -708,14 +708,18 @@ function App() {
                           className="transition-all duration-700 ease-out"
                         />
                       </svg>
-                      <div className="absolute flex flex-col items-center justify-center text-center">
+                      <div className="absolute flex flex-col items-center justify-center text-center p-2 select-none">
                         <span className="text-5xl font-black text-white tracking-tight">
                           {prediction}
                         </span>
-                        <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-                          Raw Score: {rawScore} / 10
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
+                          STRESS INDEX
                         </span>
                       </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-semibold text-slate-300 shadow-sm">
+                      <Activity className="w-3.5 h-3.5 text-purple-400" />
+                      <span>Raw Score: <strong className="text-white font-bold">{rawScore}</strong> / 10</span>
                     </div>
                   </div>
 
