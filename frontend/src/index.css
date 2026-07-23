@@ -1,33 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', sans-serif;
 
-  --color-background: oklch(10% 0.015 250);
-  --color-foreground: oklch(98% 0.005 250);
-  --color-muted-container: oklch(18% 0.015 250);
-  --color-muted-text: oklch(62% 0.02 250);
-  --color-border: oklch(22% 0.015 250);
+  --color-background: #030508;
+  --color-foreground: #f8fafc;
+  --color-card-bg: rgba(13, 17, 26, 0.6);
+  --color-card-border: rgba(255, 255, 255, 0.08);
 
-  /* Semantic Neural Accents */
-  --color-amethyst: oklch(62% 0.22 283);
-  --color-mint: oklch(75% 0.16 160);
-  --color-cyan: oklch(70% 0.17 215);
+  /* Modern Palette Accents */
+  --color-accent-purple: #9333ea;
+  --color-accent-emerald: #10b981;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-rose: #f43f5e;
 }
 
-/* Minimal theme font mappings */
 body {
   font-family: var(--font-sans);
   background-color: var(--color-background);
   color: var(--color-foreground);
+  overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-}
-
-/* Hide number input spinners for cleaner visual design */
+/* Custom Number Input Clean Reset */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -38,42 +34,69 @@ input[type="number"] {
   appearance: textfield;
 }
 
-/* Glassmorphism card styles */
-.glass-card {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+/* Custom Range Slider Minimalist Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  height: 6px;
+  outline: none;
 }
 
-.glass-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(139, 92, 246, 0.25);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #a855f7;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+  border: 2px solid #ffffff;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-/* Domain states custom glows */
-.glow-ai {
-  box-shadow: 0 0 40px -5px rgba(139, 92, 246, 0.1), inset 0 0 12px rgba(139, 92, 246, 0.03);
-  border-color: rgba(139, 92, 246, 0.3) !important;
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #c084fc;
 }
 
-.glow-dev {
-  box-shadow: 0 0 40px -5px rgba(16, 185, 129, 0.1), inset 0 0 12px rgba(16, 185, 129, 0.03);
-  border-color: rgba(16, 185, 129, 0.3) !important;
+/* Ultra Minimal Glassmorphism */
+.minimal-card {
+  background: rgba(13, 18, 28, 0.5);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 1.25rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glow-design {
-  box-shadow: 0 0 40px -5px rgba(14, 165, 233, 0.1), inset 0 0 12px rgba(14, 165, 233, 0.03);
-  border-color: rgba(14, 165, 233, 0.3) !important;
+.minimal-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
 }
 
-/* Performance-tuned keyframe animations */
-@keyframes fadeIn {
+/* Glow States */
+.glow-purple {
+  box-shadow: 0 0 50px -10px rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+.glow-emerald {
+  box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+.glow-rose {
+  box-shadow: 0 0 50px -10px rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Keyframe Animations */
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -81,33 +104,21 @@ input[type="number"] {
   }
 }
 
-@keyframes scaleIn {
-  from {
-    transform: scale(0.97);
-    opacity: 0;
-  }
-  to {
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.4;
     transform: scale(1);
-    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-scale-in {
-  animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Reduced motion accessibility support */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-delay: 0s !important;
-    animation-duration: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0s !important;
-    scroll-behavior: auto !important;
-    transform: none !important;
-  }
+.animate-pulse-glow {
+  animation: pulseGlow 4s infinite ease-in-out;
 }

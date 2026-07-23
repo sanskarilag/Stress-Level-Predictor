@@ -1,42 +1,53 @@
 import React, { useState, useEffect, memo } from 'react';
 import {
-  BrainCircuit,
-  Sliders,
-  Briefcase,
+  Brain,
+  Sparkles,
   Activity,
   RotateCcw,
-  Info,
-  Heart,
-  TrendingUp,
   AlertTriangle,
   Flame,
-  CheckCircle2
+  CheckCircle2,
+  Moon,
+  User,
+  Gauge,
+  Sliders,
+  Briefcase,
+  ArrowRight,
+  ShieldCheck
 } from 'lucide-react';
 
-// --- STYLED SUB-COMPONENTS FOR HIGH PERFORMANCE & ZERO LAG ---
+// --- SUB-COMPONENTS FOR MODERN MINIMAL UI ---
 
-const NumericStepper = memo(({ label, value, onChange, min, max, step = 1, unit = "" }) => {
-  const handleDecrement = () => {
-    onChange(Math.max(min, value - step));
-  };
-  
-  const handleIncrement = () => {
-    onChange(Math.min(max, value + step));
-  };
-
+const SegmentedToggle = memo(({ label, value, onChange, options }) => {
   return (
     <div className="flex flex-col gap-1.5 font-sans">
-      <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</label>
-      <div className="flex items-center bg-slate-950/50 border border-slate-900/60 rounded-xl p-1 justify-between shadow-inner hover:border-slate-800 focus-within:border-amethyst/50 transition-all">
-        <button
-          type="button"
-          onClick={handleDecrement}
-          disabled={value <= min}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-900 active:scale-95 transition-all cursor-pointer font-bold select-none text-base disabled:opacity-30 disabled:pointer-events-none"
-        >
-          -
-        </button>
-        <div className="flex items-baseline gap-0.5 justify-center">
+      {label && <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</label>}
+      <div className="grid grid-flow-col auto-cols-fr gap-1 bg-[#090d16] p-1 rounded-xl border border-white/6">
+        {options.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+              value === opt.value
+                ? "bg-purple-600/90 text-white shadow-lg shadow-purple-900/30 border border-purple-400/30"
+                : "text-slate-400 hover:text-slate-200 hover:bg-white/3"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+const SliderStepperField = memo(({ label, value, onChange, min, max, step = 1, unit = "" }) => {
+  return (
+    <div className="flex flex-col gap-2 font-sans bg-[#090d16]/80 p-3.5 rounded-xl border border-white/6">
+      <div className="flex items-center justify-between">
+        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</label>
+        <div className="flex items-center gap-1 bg-black/40 px-2 py-0.5 rounded-md border border-white/8">
           <input
             type="number"
             value={value}
@@ -49,29 +60,35 @@ const NumericStepper = memo(({ label, value, onChange, min, max, step = 1, unit 
                 onChange(Math.min(max, Math.max(min, val)));
               }
             }}
-            className="bg-transparent text-center text-white font-bold text-sm focus:outline-none w-14"
+            className="w-12 bg-transparent text-right text-xs font-bold text-purple-300 focus:outline-none"
           />
-          {unit && <span className="text-[10px] text-slate-500 font-semibold select-none">{unit}</span>}
+          {unit && <span className="text-[10px] text-slate-500 font-medium">{unit}</span>}
         </div>
-        <button
-          type="button"
-          onClick={handleIncrement}
-          disabled={value >= max}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-900 active:scale-95 transition-all cursor-pointer font-bold select-none text-base disabled:opacity-30 disabled:pointer-events-none"
-        >
-          +
-        </button>
       </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="w-full cursor-pointer accent-purple-500"
+      />
     </div>
   );
 });
 
-const RatingSelector = memo(({ label, value, onChange, min = 1, max = 10 }) => {
+const RatingBar = memo(({ label, value, onChange, min = 1, max = 10 }) => {
   const ratings = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
-    <div className="flex flex-col gap-1.5 font-sans">
-      <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</label>
-      <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
+    <div className="flex flex-col gap-2 font-sans bg-[#090d16]/80 p-3.5 rounded-xl border border-white/6">
+      <div className="flex items-center justify-between">
+        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</label>
+        <span className="text-xs font-bold text-purple-300 bg-purple-950/60 px-2 py-0.5 rounded-md border border-purple-500/20">
+          {value} / {max}
+        </span>
+      </div>
+      <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
         {ratings.map((num) => (
           <button
             key={num}
@@ -79,8 +96,8 @@ const RatingSelector = memo(({ label, value, onChange, min = 1, max = 10 }) => {
             onClick={() => onChange(num)}
             className={`h-8 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
               value === num
-                ? "bg-amethyst text-white shadow-md shadow-amethyst/20 border border-amethyst/50"
-                : "bg-slate-950/50 border border-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900 hover:border-slate-800"
+                ? "bg-linear-to-b from-purple-500 to-purple-700 text-white shadow-md shadow-purple-900/40 border border-purple-400/40"
+                : "bg-black/40 border border-white/6 text-slate-400 hover:text-slate-200 hover:border-white/10"
             }`}
           >
             {num}
@@ -91,59 +108,36 @@ const RatingSelector = memo(({ label, value, onChange, min = 1, max = 10 }) => {
   );
 });
 
-const ButtonGroup = memo(({ label, value, onChange, options }) => {
-  return (
-    <div className="flex flex-col gap-1.5 font-sans">
-      <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</label>
-      <div className="grid grid-flow-col auto-cols-fr gap-1 bg-slate-950/50 p-1 rounded-xl border border-slate-900/60">
-        {options.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
-              value === opt.value
-                ? "bg-amethyst text-white shadow-sm shadow-amethyst/25"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/50"
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-});
+// --- MAIN PREDICTOR FORM COMPONENT ---
 
-// --- SUB-COMPONENT FOR FORM INPUTS (PREVENTS GLOBAL RE-RENDERING) ---
-
-const StressPredictorForm = memo(({ onSubmit, loading }) => {
+const ModernForm = memo(({ onSubmit, loading, onPresetSelect }) => {
   const [formData, setFormData] = useState({
-    Is_Male: 1,
+    Gender: 'Male',
     Age: 30,
-    Occupation: 9,
-    Sleep_Duration: 7.0,
-    Quality_of_Sleep: 7,
-    BMI_Category: 0,
-    Heart_Rate: 70,
-    Daily_Steps: 7000,
-    Sleep_Disorder: 1,
-    Systolic_Pressure: 120,
-    Diastolic_Pressure: 80
+    Occupation: 'Software Engineer',
+    Sleep_Duration: 7.5,
+    Quality_of_Sleep: 8,
+    Physical_Activity_Level: 60,
+    Daily_Steps: 8000,
+    BMI_Category: 'Normal',
+    Sleep_Disorder: 'No',
+    Heart_Rate: 68,
+    Systolic_Pressure: 118,
+    Diastolic_Pressure: 78
   });
 
   const occupations = [
-    { name: 'Software Engineer', value: 9 },
-    { name: 'Doctor', value: 1 },
-    { name: 'Nurse', value: 5 },
-    { name: 'Engineer', value: 2 },
-    { name: 'Teacher', value: 10 },
-    { name: 'Accountant', value: 0 },
-    { name: 'Lawyer', value: 3 },
-    { name: 'Manager', value: 4 },
-    { name: 'Sales Representative', value: 6 },
-    { name: 'Salesperson', value: 7 },
-    { name: 'Scientist', value: 8 }
+    'Software Engineer',
+    'Doctor',
+    'Nurse',
+    'Engineer',
+    'Teacher',
+    'Accountant',
+    'Lawyer',
+    'Manager',
+    'Sales Representative',
+    'Salesperson',
+    'Scientist'
   ];
 
   const handleFieldChange = (name, val) => {
@@ -153,31 +147,116 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
     }));
   };
 
-  const handleFormSubmit = (e) => {
+  const applyPreset = (type) => {
+    let preset = {};
+    if (type === 'healthy') {
+      preset = {
+        Gender: 'Female',
+        Age: 28,
+        Occupation: 'Scientist',
+        Sleep_Duration: 8.5,
+        Quality_of_Sleep: 9,
+        Physical_Activity_Level: 75,
+        Daily_Steps: 10000,
+        BMI_Category: 'Normal',
+        Sleep_Disorder: 'No',
+        Heart_Rate: 62,
+        Systolic_Pressure: 115,
+        Diastolic_Pressure: 75
+      };
+    } else if (type === 'dev') {
+      preset = {
+        Gender: 'Male',
+        Age: 32,
+        Occupation: 'Software Engineer',
+        Sleep_Duration: 6.5,
+        Quality_of_Sleep: 6,
+        Physical_Activity_Level: 45,
+        Daily_Steps: 6000,
+        BMI_Category: 'Normal',
+        Sleep_Disorder: 'No',
+        Heart_Rate: 74,
+        Systolic_Pressure: 125,
+        Diastolic_Pressure: 82
+      };
+    } else if (type === 'stress') {
+      preset = {
+        Gender: 'Male',
+        Age: 45,
+        Occupation: 'Doctor',
+        Sleep_Duration: 5.0,
+        Quality_of_Sleep: 4,
+        Physical_Activity_Level: 20,
+        Daily_Steps: 4000,
+        BMI_Category: 'Overweight',
+        Sleep_Disorder: 'Insomnia',
+        Heart_Rate: 88,
+        Systolic_Pressure: 142,
+        Diastolic_Pressure: 92
+      };
+    }
+    setFormData(preset);
+    if (onPresetSelect) onPresetSelect(preset);
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(formData);
   };
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-6">
-      {/* Group 1: Demographics */}
-      <div className="glass-card p-5 space-y-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-amethyst flex items-center gap-2 mb-1 font-serif">
-          <span className="w-1.5 h-1.5 rounded-full bg-amethyst"></span>
-          Profile & Career
-        </h3>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ButtonGroup
+    <form onSubmit={handleSubmit} className="space-y-5 font-sans">
+      {/* Quick Presets Bar */}
+      <div className="flex items-center justify-between gap-2 bg-[#090d16]/90 p-3 rounded-2xl border border-white/6">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+          Quick Profiles:
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => applyPreset('healthy')}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all cursor-pointer"
+          >
+            Optimal Vitals
+          </button>
+          <button
+            type="button"
+            onClick={() => applyPreset('dev')}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20 hover:bg-purple-500/20 transition-all cursor-pointer"
+          >
+            Moderate Workload
+          </button>
+          <button
+            type="button"
+            onClick={() => applyPreset('stress')}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 text-rose-300 border border-rose-500/20 hover:bg-rose-500/20 transition-all cursor-pointer"
+          >
+            High Pressure
+          </button>
+        </div>
+      </div>
+
+      {/* Card 1: Demographics */}
+      <div className="minimal-card p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <User className="w-4 h-4 text-purple-400" />
+            01. Profile & Career
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SegmentedToggle
             label="Gender"
-            value={formData.Is_Male}
-            onChange={(val) => handleFieldChange('Is_Male', val)}
+            value={formData.Gender}
+            onChange={(val) => handleFieldChange('Gender', val)}
             options={[
-              { label: 'Female', value: 0 },
-              { label: 'Male', value: 1 }
+              { label: 'Female', value: 'Female' },
+              { label: 'Male', value: 'Male' }
             ]}
           />
-          <NumericStepper
+          <SliderStepperField
             label="Age"
             value={formData.Age}
             onChange={(val) => handleFieldChange('Age', val)}
@@ -188,38 +267,35 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="occupation-select" className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-sans">
-            Occupation
-          </label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Occupation</label>
           <div className="relative">
             <select
-              id="occupation-select"
               value={formData.Occupation}
-              onChange={(e) => handleFieldChange('Occupation', parseInt(e.target.value))}
-              className="w-full bg-slate-950/50 border border-slate-900/60 text-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-amethyst/50 hover:border-slate-800 transition-all appearance-none cursor-pointer font-sans"
+              onChange={(e) => handleFieldChange('Occupation', e.target.value)}
+              className="w-full bg-[#090d16] border border-white/8 text-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-purple-500 hover:border-white/15 transition-all appearance-none cursor-pointer"
             >
               {occupations.map(occ => (
-                <option key={occ.value} value={occ.value} className="bg-[#05070c] text-white">
-                  {occ.name}
+                <option key={occ} value={occ} className="bg-[#090d16] text-white">
+                  {occ}
                 </option>
               ))}
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-              <Briefcase className="w-3.5 h-3.5" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+              <Briefcase className="w-4 h-4" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Group 2: Sleep Profile */}
-      <div className="glass-card p-5 space-y-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-mint flex items-center gap-2 mb-1 font-serif">
-          <span className="w-1.5 h-1.5 rounded-full bg-mint"></span>
-          Sleep Metrics
+      {/* Card 2: Sleep & Rest */}
+      <div className="minimal-card p-5 space-y-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <Moon className="w-4 h-4 text-emerald-400" />
+          02. Sleep Metrics
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <NumericStepper
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SliderStepperField
             label="Sleep Duration"
             value={formData.Sleep_Duration}
             onChange={(val) => handleFieldChange('Sleep_Duration', val)}
@@ -228,20 +304,20 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
             step={0.5}
             unit="hrs"
           />
-          <ButtonGroup
+          <SegmentedToggle
             label="Sleep Disorder"
             value={formData.Sleep_Disorder}
             onChange={(val) => handleFieldChange('Sleep_Disorder', val)}
             options={[
-              { label: 'None', value: 1 },
-              { label: 'Insomnia', value: 0 },
-              { label: 'Apnea', value: 2 }
+              { label: 'None', value: 'No' },
+              { label: 'Insomnia', value: 'Insomnia' },
+              { label: 'Apnea', value: 'Sleep Apnea' }
             ]}
           />
         </div>
 
-        <RatingSelector
-          label="Quality of Sleep (1 - 10)"
+        <RatingBar
+          label="Quality of Sleep Rating"
           value={formData.Quality_of_Sleep}
           onChange={(val) => handleFieldChange('Quality_of_Sleep', val)}
           min={1}
@@ -249,26 +325,26 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
         />
       </div>
 
-      {/* Group 3: Physiological Vitals */}
-      <div className="glass-card p-5 space-y-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-cyan flex items-center gap-2 mb-1 font-serif">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan"></span>
-          Biometric Vitals
+      {/* Card 3: Vitals & Activity */}
+      <div className="minimal-card p-5 space-y-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <Activity className="w-4 h-4 text-cyan-400" />
+          03. Vitals & Activity
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ButtonGroup
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SegmentedToggle
             label="BMI Category"
             value={formData.BMI_Category}
             onChange={(val) => handleFieldChange('BMI_Category', val)}
             options={[
-              { label: 'Normal', value: 0 },
-              { label: 'Overweight', value: 2 },
-              { label: 'Obese', value: 1 }
+              { label: 'Normal', value: 'Normal' },
+              { label: 'Overweight', value: 'Overweight' },
+              { label: 'Obese', value: 'Obese' }
             ]}
           />
-          <NumericStepper
-            label="Heart Rate"
+          <SliderStepperField
+            label="Resting Heart Rate"
             value={formData.Heart_Rate}
             onChange={(val) => handleFieldChange('Heart_Rate', val)}
             min={45}
@@ -277,8 +353,8 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <NumericStepper
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SliderStepperField
             label="Systolic Pressure"
             value={formData.Systolic_Pressure}
             onChange={(val) => handleFieldChange('Systolic_Pressure', val)}
@@ -286,7 +362,7 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
             max={200}
             unit="mmHg"
           />
-          <NumericStepper
+          <SliderStepperField
             label="Diastolic Pressure"
             value={formData.Diastolic_Pressure}
             onChange={(val) => handleFieldChange('Diastolic_Pressure', val)}
@@ -294,42 +370,54 @@ const StressPredictorForm = memo(({ onSubmit, loading }) => {
             max={120}
             unit="mmHg"
           />
-          <div className="sm:col-span-1">
-            <NumericStepper
-              label="Daily Steps"
-              value={formData.Daily_Steps}
-              onChange={(val) => handleFieldChange('Daily_Steps', val)}
-              min={500}
-              max={25000}
-              step={500}
-              unit=""
-            />
-          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SliderStepperField
+            label="Physical Activity"
+            value={formData.Physical_Activity_Level}
+            onChange={(val) => handleFieldChange('Physical_Activity_Level', val)}
+            min={0}
+            max={180}
+            step={5}
+            unit="mins"
+          />
+          <SliderStepperField
+            label="Daily Steps"
+            value={formData.Daily_Steps}
+            onChange={(val) => handleFieldChange('Daily_Steps', val)}
+            min={500}
+            max={25000}
+            step={500}
+            unit="steps"
+          />
         </div>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-linear-to-r from-amethyst to-indigo-800 hover:from-indigo-500 hover:to-amethyst text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-amethyst/10 focus:outline-none focus:ring-2 focus:ring-amethyst/50 transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-serif"
+        className="w-full bg-linear-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3.5 px-6 rounded-2xl shadow-xl shadow-purple-950/50 hover:shadow-purple-900/60 focus:outline-none transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none text-sm tracking-wide"
       >
-        <span>Analyze Biometrics</span>
-        <TrendingUp className="w-4 h-4" />
+        <span>Evaluate Stress Index</span>
+        <ArrowRight className="w-4 h-4" />
       </button>
     </form>
   );
 });
 
-// --- MAIN DASHBOARD CONTAINER ---
+// --- MAIN APPLICATION CONTAINER ---
 
 function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [prediction, setPrediction] = useState(null);
+  const [rawScore, setRawScore] = useState(null);
+  const [stressCategory, setStressCategory] = useState(null);
   const [gaugeScore, setGaugeScore] = useState(0);
-  const [backendOnline, setBackendOnline] = useState(null); // null = checking, true = active, false = offline
+  const [backendOnline, setBackendOnline] = useState(null);
 
-  // Check backend health status periodically
+  // Check backend health
   useEffect(() => {
     const checkBackend = async () => {
       try {
@@ -348,21 +436,21 @@ function App() {
     };
 
     checkBackend();
-    const interval = setInterval(checkBackend, 60000 * 5); // Check every 5 minutes
+    const interval = setInterval(checkBackend, 60000 * 5);
     return () => clearInterval(interval);
   }, []);
 
-  // Smooth CSS gauge stroke transition
+  // Smooth CSS radial gauge stroke offset
   useEffect(() => {
     if (prediction !== null) {
       const timer = setTimeout(() => {
-        setGaugeScore(prediction);
+        setGaugeScore(rawScore !== null ? rawScore : prediction);
       }, 50);
       return () => clearTimeout(timer);
     } else {
       setGaugeScore(0);
     }
-  }, [prediction]);
+  }, [prediction, rawScore]);
 
   const handlePredictSubmit = async (formData) => {
     setLoading(true);
@@ -371,14 +459,15 @@ function App() {
 
     const payload = {
       Age: parseFloat(formData.Age),
-      Occupation: parseInt(formData.Occupation),
+      Gender: formData.Gender,
+      Occupation: formData.Occupation,
       Sleep_Duration: parseFloat(formData.Sleep_Duration),
       Quality_of_Sleep: parseInt(formData.Quality_of_Sleep),
-      BMI_Category: parseInt(formData.BMI_Category),
-      Heart_Rate: parseInt(formData.Heart_Rate),
+      Physical_Activity_Level: parseFloat(formData.Physical_Activity_Level),
       Daily_Steps: parseInt(formData.Daily_Steps),
-      Sleep_Disorder: parseInt(formData.Sleep_Disorder),
-      Is_Male: parseInt(formData.Is_Male),
+      BMI_Category: formData.BMI_Category,
+      Sleep_Disorder: formData.Sleep_Disorder,
+      Heart_Rate: parseInt(formData.Heart_Rate),
       Systolic_Pressure: parseInt(formData.Systolic_Pressure),
       Diastolic_Pressure: parseInt(formData.Diastolic_Pressure)
     };
@@ -399,13 +488,15 @@ function App() {
       const data = await response.json();
       if (data.status === 'success') {
         setPrediction(data.predicted_stress_level);
+        setRawScore(data.raw_score !== undefined ? data.raw_score : data.predicted_stress_level);
+        setStressCategory(data.stress_category || (data.predicted_stress_level <= 4 ? "Low" : data.predicted_stress_level <= 6 ? "Moderate" : "High"));
         setBackendOnline(true);
       } else {
-        throw new Error("Invalid response format from API");
+        throw new Error("Invalid response format from server");
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to communicate with prediction model. Please ensure the backend server is running.");
+      setError("Unable to reach prediction server. Please verify backend API.");
       setBackendOnline(false);
     } finally {
       setLoading(false);
@@ -414,181 +505,194 @@ function App() {
 
   const handleReset = () => {
     setPrediction(null);
+    setRawScore(null);
+    setStressCategory(null);
     setError(null);
   };
 
-  const getStressDetails = (score) => {
-    if (score <= 4) {
+  const getStressDetails = (score, category) => {
+    if (score <= 4 || category === 'Low') {
       return {
-        label: 'Healthy / Low Stress',
-        color: '#8b5cf6', // Cyber Amethyst
-        strokeColor: '#8b5cf6',
-        glowClass: 'glow-ai',
-        bgClass: 'bg-amethyst/5 border-amethyst/10 text-amethyst',
-        description: 'Excellent biological state. Your lifestyle choices, sleep patterns, and vital indices point to minimal stress. Keep maintaining your routines!',
+        label: 'Optimal / Low Stress',
+        color: '#a855f7',
+        strokeColor: '#a855f7',
+        glowClass: 'glow-purple',
+        badgeBg: 'bg-purple-500/10 border-purple-500/20 text-purple-300',
+        summary: 'Balanced physiological state. Your sleep habits, activity metrics, and vital indicators point to low biological tension.',
         tips: [
-          'Maintain regular sleep hygiene.',
-          'Sustain current physical activity levels.',
-          'Ensure consistent hydration.'
+          'Maintain consistent sleep and wake timing.',
+          'Sustain current active steps and workouts.',
+          'Keep hydration steady during work shifts.'
         ]
       };
-    } else if (score <= 6) {
+    } else if (score <= 6 || category === 'Moderate') {
       return {
         label: 'Moderate Cognitive Load',
-        color: '#10b881', // Neural Mint
-        strokeColor: '#10b881',
-        glowClass: 'glow-dev',
-        bgClass: 'bg-mint/5 border-mint/10 text-mint',
-        description: 'Moderate pressure indicators detected. Subtle irregularities in rest quality or physiological vital markers show light stress load.',
+        color: '#10b981',
+        strokeColor: '#10b981',
+        glowClass: 'glow-emerald',
+        badgeBg: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300',
+        summary: 'Moderate load detected. Subtle fluctuations in sleep quality or blood pressure suggest light cognitive strain.',
         tips: [
-          'Aim for 30 minutes of screen-free relaxation before bed.',
-          'Take brief 5-10 minute walks during work sessions.',
-          'Limit caffeine in the late afternoon.'
+          'Discontinue screen use 30 minutes before sleep.',
+          'Take brief 5-minute movement breaks every hour.',
+          'Limit afternoon caffeine intake.'
         ]
       };
     } else {
       return {
         label: 'Elevated Stress State',
-        color: '#f43f5e', // Electric Cyan / Rose
+        color: '#f43f5e',
         strokeColor: '#f43f5e',
-        glowClass: 'glow-design',
-        bgClass: 'bg-rose-500/5 border-rose-500/10 text-rose-400',
-        description: 'Elevated load detected. Biometric data suggests physical and mental stress indicators are working at peak capacities.',
+        glowClass: 'glow-rose',
+        badgeBg: 'bg-rose-500/10 border-rose-500/20 text-rose-300',
+        summary: 'Heightened biological tension. Vitals, sleep deficit, or physical workload reflect elevated systemic stress.',
         tips: [
-          'Prioritize solid 8-hour sleep cycles.',
-          'Incorporate basic deep breathing exercises daily.',
-          'Seek light physical recovery exercises.'
+          'Prioritize an 8+ hour dark-room sleep cycle.',
+          'Perform 5 minutes of deep box breathing twice daily.',
+          'Engage in gentle low-impact recovery walks.'
         ]
       };
     }
   };
 
-  const currentDetails = prediction !== null ? getStressDetails(prediction) : null;
-  const radius = 80;
-  const circumference = 2 * Math.PI * radius; // ~502.65
+  const currentDetails = prediction !== null ? getStressDetails(prediction, stressCategory) : null;
+  const radius = 75;
+  const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (gaugeScore / 10) * circumference;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-amethyst selection:text-white relative overflow-hidden font-sans">
-      {/* Interactive Noise Overlay */}
-      <svg className="fixed inset-0 w-full h-full opacity-[0.015] pointer-events-none z-50">
-        <filter id="noiseFilter">
-          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#noiseFilter)" />
-      </svg>
+    <div className="min-h-screen bg-[#030508] text-slate-100 flex flex-col font-sans relative overflow-hidden">
+      {/* Background Subtle Gradient Blobs */}
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-900/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
+      <div className="absolute bottom-10 right-10 w-96 h-96 bg-emerald-900/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Sticky Top Nav */}
-      <header className="border-b border-slate-900/60 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-5 py-3.5 flex items-center justify-between">
+      {/* Modern Minimal Header */}
+      <header className="border-b border-white/6 bg-[#030508]/80 backdrop-blur-xl sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/favicon.png" alt="StressAnalyzer Icon" className="h-9 w-9 rounded-xl object-contain shadow-md shadow-amethyst/10 border border-slate-900" />
+            <div className="h-9 w-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shadow-inner">
+              <Brain className="w-5 h-5" />
+            </div>
             <div>
-              <h1 className="text-xl font-medium tracking-tight text-white flex items-center gap-1.5 font-serif">
-                Stress<span className="bg-linear-to-r from-amethyst to-cyan bg-clip-text text-transparent font-extrabold font-sans">Analyzer</span>
-              </h1>
-              <p className="text-[10px] text-slate-500 leading-none font-sans">Biometric Inference Interface</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-extrabold tracking-tight text-white font-sans">
+                  STRESS<span className="text-purple-400">.AI</span>
+                </h1>
+                <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 bg-white/5 border border-white/8 text-slate-400 rounded-md">
+                  v2.0 Pipeline
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 font-medium">Biometric Health Inference</p>
             </div>
           </div>
-          {backendOnline === null ? (
-            <span className="flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-900 border border-slate-800 text-slate-400 rounded-full text-[10px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              Checking Backend...
-            </span>
-          ) : backendOnline ? (
-            <span className="flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-900 border border-slate-800 text-slate-400 rounded-full text-[10px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Backend Active
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-900 border border-slate-800 text-rose-400 rounded-full text-[10px] font-medium animate-pulse">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-              Backend Offline
-            </span>
-          )}
+
+          <div className="flex items-center gap-3">
+            {backendOnline === null ? (
+              <span className="flex items-center gap-2 px-3 py-1 bg-white/3 border border-white/6 text-slate-400 rounded-full text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                Connecting
+              </span>
+            ) : backendOnline ? (
+              <span className="flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Pipeline Ready
+              </span>
+            ) : (
+              <span className="flex items-center gap-2 px-3 py-1 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-full text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                Server Offline
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Main Grid Workspace */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-6 font-sans">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Main Grid Container */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left: Input Form Panel */}
+          {/* Left Column: Form Controls */}
           <section className="lg:col-span-7 space-y-4">
-            <div className="flex items-center gap-2 mb-1 px-1">
-              <Sliders className="w-4 h-4 text-amethyst" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-serif">Lifestyle Data Profile</h2>
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-purple-400" />
+                Biometric Parameters
+              </h2>
+              <span className="text-[11px] text-slate-500 font-medium">12 Model Features</span>
             </div>
-            <StressPredictorForm onSubmit={handlePredictSubmit} loading={loading} />
+            <ModernForm onSubmit={handlePredictSubmit} loading={loading} />
           </section>
 
-          {/* Right: Results Display Panel */}
-          <section className="lg:col-span-5 lg:sticky lg:top-20">
-            <div className={`glass-card p-5 shadow-lg flex flex-col justify-center min-h-[500px] animate-scale-in ${currentDetails ? currentDetails.glowClass : ''}`}>
+          {/* Right Column: Prediction Output Card */}
+          <section className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className={`minimal-card p-6 flex flex-col justify-between min-h-135 animate-fade-in-up ${currentDetails ? currentDetails.glowClass : ''}`}>
+              
+              {/* Error View */}
               {error && (
-                <div className="flex-1 flex flex-col items-center justify-center text-center p-4 space-y-3">
-                  <div className="bg-rose-500/5 p-2.5 rounded-full border border-rose-500/10">
-                    <AlertTriangle className="w-8 h-8 text-rose-500" />
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                  <div className="bg-rose-500/10 p-3 rounded-full border border-rose-500/20">
+                    <AlertTriangle className="w-8 h-8 text-rose-400" />
                   </div>
-                  <h3 className="text-sm font-bold text-white font-serif">Interface Error</h3>
+                  <h3 className="text-sm font-bold text-white">Pipeline Communication Error</h3>
                   <p className="text-xs text-slate-400 max-w-xs">{error}</p>
                 </div>
               )}
 
+              {/* Initial Empty View */}
               {!loading && !error && prediction === null && (
-                <div className="flex-1 flex flex-col items-center justify-center text-center p-4 space-y-5">
-                  <div className="relative">
-                    <div className="w-14 h-14 bg-amethyst/5 border border-amethyst/10 rounded-full flex items-center justify-center text-amethyst animate-pulse">
-                      <Heart className="w-6 h-6" />
-                    </div>
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-5">
+                  <div className="w-16 h-16 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 shadow-inner">
+                    <Gauge className="w-8 h-8 animate-pulse" />
                   </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-sm font-bold text-white font-serif">Awaiting Input Profile</h3>
+                  <div className="space-y-2">
+                    <h3 className="text-base font-bold text-white">Awaiting Input Vitals</h3>
                     <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-                      Configure your clinical biometrics and sleep variables in the left panel, then submit for analysis.
+                      Select a preset profile or adjust the 12 biometric parameters on the left, then click <strong>Evaluate Stress Index</strong>.
                     </p>
                   </div>
                 </div>
               )}
 
+              {/* Loading State */}
               {loading && (
-                <div className="flex-1 flex flex-col items-center justify-center text-center p-4 space-y-4 font-sans">
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-4">
                   <div className="relative flex items-center justify-center">
-                    <div className="w-12 h-12 border-2 border-amethyst/10 border-t-amethyst rounded-full animate-spin"></div>
-                    <BrainCircuit className="w-4 h-4 text-amethyst absolute animate-pulse" />
+                    <div className="w-14 h-14 border-2 border-purple-500/20 border-t-purple-500 rounded-full animate-spin"></div>
+                    <Sparkles className="w-5 h-5 text-purple-400 absolute animate-pulse" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm font-bold text-white font-serif">Inference Engine Active</h3>
-                    <p className="text-xs text-slate-400">Classifying stress index indicators...</p>
+                    <h3 className="text-sm font-bold text-white">Processing Scikit-Learn Pipeline</h3>
+                    <p className="text-xs text-slate-400">Evaluating Random Forest Regressor tree ensemble...</p>
                   </div>
                 </div>
               )}
 
+              {/* Active Results View */}
               {!loading && !error && prediction !== null && currentDetails && (
-                <div className="flex-1 flex flex-col space-y-5 animate-fade-in font-sans">
-                  {/* Results Header */}
-                  <div className="flex items-center justify-between border-b border-slate-900/60 pb-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-white flex items-center gap-1.5 font-serif">
-                        <Activity className="w-4 h-4 text-amethyst" />
-                        Inference Output
-                      </h3>
+                <div className="flex-1 flex flex-col space-y-6">
+                  
+                  {/* Results Top Header */}
+                  <div className="flex items-center justify-between border-b border-white/6 pb-3">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-purple-400" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Inference Complete</span>
                     </div>
-                    <span className={`px-2.5 py-0.5 border rounded-full text-[10px] font-bold tracking-wide uppercase font-sans ${currentDetails.bgClass}`}>
+                    <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-wide uppercase ${currentDetails.badgeBg}`}>
                       {currentDetails.label}
                     </span>
                   </div>
 
-                  {/* Circular Gauge */}
-                  <div className="flex justify-center items-center py-2">
-                    <div className="relative flex items-center justify-center w-[170px] h-[170px]">
+                  {/* Sleek Gauge Display */}
+                  <div className="flex flex-col items-center justify-center py-3">
+                    <div className="relative flex items-center justify-center w-45 h-45">
                       <svg className="transform -rotate-90 w-full h-full" viewBox="0 0 200 200">
                         <circle
                           cx="100"
                           cy="100"
                           r={radius}
-                          stroke="#0b0f19"
-                          strokeWidth="10"
+                          stroke="rgba(255, 255, 255, 0.05)"
+                          strokeWidth="12"
                           fill="transparent"
                         />
                         <circle
@@ -596,7 +700,7 @@ function App() {
                           cy="100"
                           r={radius}
                           stroke={currentDetails.strokeColor}
-                          strokeWidth="10"
+                          strokeWidth="12"
                           strokeDasharray={circumference}
                           strokeDashoffset={strokeDashoffset}
                           strokeLinecap="round"
@@ -605,40 +709,37 @@ function App() {
                         />
                       </svg>
                       <div className="absolute flex flex-col items-center justify-center text-center">
-                        <span className="text-4xl font-extrabold text-white font-sans">
+                        <span className="text-5xl font-black text-white tracking-tight">
                           {prediction}
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5 font-sans">
-                          Index / 10
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1">
+                          Raw Score: {rawScore} / 10
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Insight Details */}
-                  <div className="glass-card bg-slate-950/20 p-4 space-y-3.5">
+                  {/* Summary Block */}
+                  <div className="bg-black/30 p-4 rounded-xl border border-white/6 space-y-3">
                     <div>
-                      <h4 className="text-xs font-bold flex items-center gap-1.5 mb-1 text-amethyst font-serif">
-                        <Info className="w-3.5 h-3.5" />
-                        Biological Status
+                      <h4 className="text-xs font-bold text-slate-300 mb-1 flex items-center gap-1.5">
+                        <Activity className="w-3.5 h-3.5 text-purple-400" />
+                        Biometric Summary
                       </h4>
-                      <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                        {currentDetails.description}
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {currentDetails.summary}
                       </p>
                     </div>
 
-                    <div className="border-t border-slate-900/60 pt-3">
-                      <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1 font-serif">
-                        <Flame className="w-3 h-3 text-amethyst" />
-                        Targeted Interventions
+                    <div className="border-t border-white/6 pt-3">
+                      <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1">
+                        <Flame className="w-3.5 h-3.5 text-purple-400" />
+                        Recommended Actions
                       </h4>
                       <ul className="space-y-1.5">
                         {currentDetails.tips.map((tip, idx) => (
-                          <li key={idx} className="text-xs text-slate-300 flex items-start gap-2 leading-relaxed font-sans">
-                            <CheckCircle2
-                              className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                              style={{ color: currentDetails.color }}
-                            />
+                          <li key={idx} className="text-xs text-slate-300 flex items-start gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: currentDetails.color }} />
                             <span>{tip}</span>
                           </li>
                         ))}
@@ -648,10 +749,10 @@ function App() {
 
                   <button
                     onClick={handleReset}
-                    className="w-full border border-slate-900 hover:bg-slate-900 hover:border-slate-800 text-slate-400 hover:text-white font-semibold py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer font-serif"
+                    className="w-full border border-white/8 bg-white/2 hover:bg-white/6 text-slate-300 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    Reset Dashboard
+                    Reset Evaluation
                   </button>
                 </div>
               )}
